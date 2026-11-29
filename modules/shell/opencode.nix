@@ -4,8 +4,9 @@
   flake.modules.homeManager.opencode = {
     programs.opencode = {
       enable = true;
-      validateFiles.tui = true;
+      validateFiles.cli = true;
       validateFiles.config = true;
+      mutableSettings = true;
       settings = {
         permission = {
           external_directory = {

@@ -1,10 +1,9 @@
-{inputs, ...}: {
+{
   # Helix from the upstream flake, with the Perl grammar patched so it builds
   # against glibc 2.44. See ../../pkgs/helix/package.nix.
   flake.overlays.helix-patched = final: prev: {
     helix = final.callPackage ../../pkgs/helix/package.nix {
-      helixSource = inputs.helix.outPath;
-      helixRev = inputs.helix.rev;
+      helixPackage = prev.helix;
     };
   };
 
@@ -174,7 +173,7 @@
             name = "markdown";
             formatter.command = "deno";
             formatter.args = denoFmt "md";
-            language-servers = ["marksman" "ltex-ls"];
+            language-servers = ["marksman" "ltex-ls-plus"];
           }
           {
             name = "nix";
@@ -228,7 +227,7 @@
       };
 
       extraPackages = with pkgs; [
-        ltex-ls # grammar & spelling
+        ltex-ls-plus # grammer & spelling
         marksman # markdown
         taplo # toml
         yaml-language-server # yaml
