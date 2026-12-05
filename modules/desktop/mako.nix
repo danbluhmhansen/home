@@ -1,1 +1,14 @@
-{flake.modules.homeManager.mako = {services.mako.enable = true;};}
+{
+  flake.modules.homeManager.mako = {
+    services.mako = {
+      enable = true;
+      settings = {
+        background-color = "#1e1e2e";
+        text-color = "#cdd6f4";
+        border-color = "#89dceb";
+        progress-color = "over #313244";
+        "urgency=high".border-color = "#fab387";
+      };
+    };
+  };
+}
