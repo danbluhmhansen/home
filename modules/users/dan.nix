@@ -34,7 +34,7 @@
         else "/home/dan"
       );
     home.packages = with pkgs;
-      [cachix fd git-ignore gitu less ouch scooter xh]
+      [fd git-ignore gitu less ouch scooter xh]
       ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [rustup maple-mono.NF];
 
     programs.nh.enable = true;

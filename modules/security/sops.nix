@@ -30,16 +30,5 @@ in {
         if pkgs.stdenv.hostPlatform.isDarwin
         then "${config.home.homeDirectory}/Library/Application Support/sops/age/keys.txt"
         else "${config.home.homeDirectory}/.config/sops/age/keys.txt";
-      sops.secrets.cachix = {};
-      sops.templates."cachix.dhall".content = ''
-        { authToken = "${config.sops.placeholder.cachix}"
-        , hostname = "https://cachix.org"
-        , binaryCaches = [] : List { name : Text, secretKey : Text }
-        }
-      '';
-      home.file = {
-        ".config/cachix/cachix.dhall".source =
-          config.lib.file.mkOutOfStoreSymlink config.sops.templates."cachix.dhall".path;
-      };
     };
 }
