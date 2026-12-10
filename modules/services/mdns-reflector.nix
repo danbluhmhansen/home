@@ -38,7 +38,10 @@
 
       def query_and_forward(target_ip, instance, qtype, senders, unicast_target):
           # instance names with spaces are a single DNS label
-          qname = instance + "._meshcop._udp.local."
+          if qtype == 12:  # PTR for the service type itself
+              qname = "_meshcop._udp.local."
+          else:
+              qname = instance + "._meshcop._udp.local."
           sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
           sock.settimeout(QUERY_TIMEOUT)
           try:
@@ -90,10 +93,10 @@
           while True:
               ok = 0
               for ip, instance in TARGETS:
-                  for qtype in (33, 16):  # SRV, TXT
+                  for qtype in (33, 16, 12):  # SRV, TXT, PTR
                       if query_and_forward(ip, instance, qtype, senders, local_ip):
                           ok += 1
-              total = len(TARGETS) * 2
+              total = len(TARGETS) * 3
               if ok < total:
                   failures += 1
                   if failures == 1 or failures % 15 == 0:
