@@ -6,8 +6,10 @@
     virtualisation.containers.enable = true;
     virtualisation.containers.storage.settings.storage = {
       driver = "btrfs";
-      runroot = "/run/containers/storage";
-      graphroot = "/var/lib/containers/storage";
+      # No runroot/graphroot here: those are the rootful defaults
+      # (/run/containers/storage and /var/lib/containers/storage), and pinning
+      # them in the system configuration breaks rootless Podman 6.x, which
+      # now refuses to start when it cannot stat the rootful runroot.
       options.overlay.mountopt = "nodev,metacopy=on";
     };
     virtualisation.oci-containers.backend = "podman";
