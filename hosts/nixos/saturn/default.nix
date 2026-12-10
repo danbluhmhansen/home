@@ -61,6 +61,14 @@ in {
                       /srv/external-data/attic)
                         ${pkgs.coreutils}/bin/install -d -o atticd -g atticd -m 0750 "$dir"
                         ;;
+                      /srv/external-data/seerr)
+                        # Seerr runs as uid 1000 (node) in a rootless
+                        # container, which is host uid 100999 with dan's
+                        # subuid range (100000 + 1000 - 1). The directory must
+                        # be writable by it, or Seerr cannot write its
+                        # settings file and crash-loops.
+                        ${pkgs.coreutils}/bin/install -d -o 100999 -g 100999 -m 0755 "$dir"
+                        ;;
                       *)
                         ${pkgs.coreutils}/bin/install -d -o dan -g users -m 0755 "$dir"
                         ;;
