@@ -35,7 +35,7 @@
           )
 
 
-      def query_and_forward(target_ip, instance, qtype, sender, sender_lo):
+      def query_and_forward(target_ip, instance, qtype, sender, sender_lo, unicast_target):
           # instance names with spaces are a single DNS label
           qname = instance + "._meshcop._udp.local."
           sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -58,7 +58,16 @@
           try:
               sender_lo.sendto(data, ("224.0.0.251", 5353))
           except OSError:
-              return False
+              pass
+          # Also deliver as unicast to this machine's own mDNS address.
+          # Home Assistant's zeroconf ignores records arriving over the
+          # loopback interface, but accepts unicast responses sent to its
+          # listening address.
+          for dest in (unicast_target, "127.0.0.1"):
+              try:
+                  sender.sendto(data, (dest, 5353))
+              except OSError:
+                  pass
           return True
 
 
@@ -70,6 +79,7 @@
           # (Home Assistant's zeroconf) already holds the port; SO_REUSEADDR
           # lets both sockets coexist since this one only sends.
           sender.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+          local_ip = "127.0.0.1"
           try:
               probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
               probe.connect(("192.168.8.1", 53))
@@ -94,7 +104,7 @@
               ok = 0
               for ip, instance in TARGETS:
                   for qtype in (33, 16):  # SRV, TXT
-                      if query_and_forward(ip, instance, qtype, sender, sender_lo):
+                      if query_and_forward(ip, instance, qtype, sender, sender_lo, local_ip):
                           ok += 1
               total = len(TARGETS) * 2
               if ok < total:
