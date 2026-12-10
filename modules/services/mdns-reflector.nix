@@ -57,6 +57,19 @@
       def main():
           sender = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP)
           sender.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_TTL, 1)
+          # mDNS responses must originate from port 5353 for receivers to
+          # accept them, so bind the sender there as well. Another process
+          # (Home Assistant's zeroconf) already holds the port; SO_REUSEADDR
+          # lets both sockets coexist since this one only sends.
+          sender.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+          try:
+              probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+              probe.connect(("192.168.8.1", 53))
+              local_ip = probe.getsockname()[0]
+              probe.close()
+              sender.bind((local_ip, 5353))
+          except OSError:
+              pass
           print("mdns-reflector starting", flush=True)
           failures = 0
           while True:
@@ -79,6 +92,11 @@
           main()
     '';
   in {
+    # mDNS needs inbound UDP 5353, otherwise the firewall drops the
+    # re-broadcast records (and any other mDNS) before Home Assistant's
+    # zeroconf listener can see them.
+    networking.firewall.allowedUDPPorts = [5353];
+
     systemd.services.mdns-reflector = {
       description = "Re-broadcast Apple Thread border router mDNS records received via unicast queries";
       wantedBy = ["multi-user.target"];
