@@ -96,6 +96,7 @@ in {
                 homeassistant
                 immich
                 lldap
+                matter-server
                 metube
                 oxicloud
                 postgres
@@ -124,6 +125,7 @@ in {
 
         openssh
         plugdev
+        mdns-reflector
         podman
         sonoff-dongle
 
