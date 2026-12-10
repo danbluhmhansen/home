@@ -35,7 +35,7 @@
           )
 
 
-      def query_and_forward(target_ip, instance, qtype, sender):
+      def query_and_forward(target_ip, instance, qtype, sender, sender_lo):
           # instance names with spaces are a single DNS label
           qname = instance + "._meshcop._udp.local."
           sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -49,6 +49,14 @@
               sock.close()
           try:
               sender.sendto(data, ("224.0.0.251", 5353))
+          except OSError:
+              pass
+          # Also deliver through the loopback interface. Multicast generated
+          # on the physical interface is not looped back to local sockets on
+          # this machine, but Home Assistant's zeroconf listener is joined to
+          # the group on the loopback interface as well.
+          try:
+              sender_lo.sendto(data, ("224.0.0.251", 5353))
           except OSError:
               return False
           return True
@@ -70,13 +78,23 @@
               sender.bind((local_ip, 5353))
           except OSError:
               pass
+          # Second sender bound to the loopback interface, for the reason
+          # described in query_and_forward.
+          sender_lo = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP)
+          sender_lo.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_TTL, 1)
+          sender_lo.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_IF, socket.inet_aton("127.0.0.1"))
+          sender_lo.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+          try:
+              sender_lo.bind(("127.0.0.1", 5353))
+          except OSError:
+              pass
           print("mdns-reflector starting", flush=True)
           failures = 0
           while True:
               ok = 0
               for ip, instance in TARGETS:
                   for qtype in (33, 16):  # SRV, TXT
-                      if query_and_forward(ip, instance, qtype, sender):
+                      if query_and_forward(ip, instance, qtype, sender, sender_lo):
                           ok += 1
               total = len(TARGETS) * 2
               if ok < total:
