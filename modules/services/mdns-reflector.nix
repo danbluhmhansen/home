@@ -8,6 +8,7 @@
     # Kitchen (192.168.8.107) and Living Room (192.168.8.185) are HomePod
     # Minis forming the "MyHome13" Thread network.
     script = pkgs.writeText "mdns-reflector.py" ''
+      import random
       import socket
       import struct
       import time
@@ -35,9 +36,6 @@
           )
 
 
-      counter = [0]
-
-
       def query_and_forward(target_ip, instance, qtype, senders, unicast_target):
           # instance names with spaces are a single DNS label
           qname = instance + "._meshcop._udp.local."
@@ -56,12 +54,13 @@
           # to this machine's own address. Several zeroconf instances (Home
           # Assistant, the Matter server) share port 5353 with SO_REUSEPORT
           # and the kernel load-balances unicast datagrams between them by
-          # flow, so packets are spread over a pool of sender sockets: each
-          # sender is a different flow, and Home Assistant receives its share
-          # of them every cycle.
+          # flow, consistently for a given sender port. Packets are therefore
+          # spread over a pool of sender sockets chosen at random: each
+          # sender is a different flow, so Home Assistant receives a share of
+          # every record type over successive cycles. (A round-robin counter
+          # would assign each record type to the same flow every cycle.)
           for dest in ("224.0.0.251", unicast_target):
-              counter[0] += 1
-              sender = senders[counter[0] % len(senders)]
+              sender = random.choice(senders)
               try:
                   sender.sendto(data, (dest, 5353))
               except OSError:
