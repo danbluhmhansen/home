@@ -13,6 +13,7 @@
       volumes = ["${config.home.homeDirectory}/srv/vaultwarden:/data"];
       autoUpdate = "registry";
       labels = {
+        "traefik.docker.network" = "traefik";
         "traefik.http.routers.vaultwarden.rule" = ''Host(`vault.920301.xyz`)'';
         "traefik.http.services.vaultwarden.loadbalancer.server.port" = "80";
         "glance.name" = "Vaultwarden";

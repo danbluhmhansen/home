@@ -17,6 +17,7 @@
       ];
       autoUpdate = "registry";
       labels = {
+        "traefik.docker.network" = "traefik";
         "traefik.http.routers.authelia.rule" = ''Host(`auth.920301.xyz`)'';
         "traefik.http.services.authelia.loadbalancer.server.port" = "9091";
         "traefik.http.middlewares.authelia.forwardauth.address" = "http://authelia:9091/api/authz/forward-auth";

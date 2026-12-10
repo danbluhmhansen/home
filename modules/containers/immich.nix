@@ -24,6 +24,7 @@
       volumes = ["${config.home.homeDirectory}/srv/immich/library:/data"];
       autoUpdate = "registry";
       labels = {
+        "traefik.docker.network" = "traefik";
         "traefik.http.routers.immich.rule" = ''Host(`immich.920301.xyz`)'';
         "traefik.http.services.immich.loadbalancer.server.port" = "2283";
         "glance.name" = "Immich";

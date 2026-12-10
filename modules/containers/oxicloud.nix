@@ -25,6 +25,7 @@
       volumes = ["${config.home.homeDirectory}/srv/oxicloud/storage:/app/storage"];
       autoUpdate = "registry";
       labels = {
+        "traefik.docker.network" = "traefik";
         "traefik.http.routers.oxicloud.rule" = ''Host(`cloud.920301.xyz`)'';
         "traefik.http.services.oxicloud.loadbalancer.server.port" = "8086";
         "glance.name" = "OxiCloud";

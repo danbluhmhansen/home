@@ -24,6 +24,7 @@
       ports = ["8096:8096" "7359:7359/udp" "1900:1900/udp"];
       autoUpdate = "registry";
       labels = {
+        "traefik.docker.network" = "traefik";
         "traefik.http.routers.jellyfin.rule" = ''Host(`jf.920301.xyz`)'';
         "traefik.http.services.jellyfin.loadbalancer.server.port" = "8096";
         "glance.name" = "Jellyfin";
@@ -43,6 +44,7 @@
       volumes = ["${data}/seerr:/app/config"];
       autoUpdate = "registry";
       labels = {
+        "traefik.docker.network" = "traefik";
         "traefik.http.routers.seerr.rule" = ''Host(`seerr.920301.xyz`)'';
         "traefik.http.services.seerr.loadbalancer.server.port" = "5055";
         "glance.name" = "Seerr";
@@ -67,6 +69,7 @@
       ];
       autoUpdate = "registry";
       labels = {
+        "traefik.docker.network" = "traefik";
         "traefik.http.routers.sonarr.rule" = ''Host(`sonarr.920301.xyz`)'';
         "traefik.http.services.sonarr.loadbalancer.server.port" = "8989";
         "glance.name" = "Sonarr";
@@ -91,6 +94,7 @@
       ];
       autoUpdate = "registry";
       labels = {
+        "traefik.docker.network" = "traefik";
         "traefik.http.routers.radarr.rule" = ''Host(`radarr.920301.xyz`)'';
         "traefik.http.services.radarr.loadbalancer.server.port" = "7878";
         "glance.name" = "Radarr";
@@ -115,6 +119,7 @@
       ];
       autoUpdate = "registry";
       labels = {
+        "traefik.docker.network" = "traefik";
         "traefik.http.routers.bazarr.rule" = ''Host(`bazarr.920301.xyz`)'';
         "traefik.http.services.bazarr.loadbalancer.server.port" = "6767";
         "glance.name" = "Bazarr";
@@ -135,6 +140,7 @@
       volumes = ["${data}/prowlarr:/config"];
       autoUpdate = "registry";
       labels = {
+        "traefik.docker.network" = "traefik";
         "traefik.http.routers.prowlarr.rule" = ''Host(`prowlarr.920301.xyz`)'';
         "traefik.http.services.prowlarr.loadbalancer.server.port" = "9696";
         "glance.name" = "Prowlarr";
@@ -176,6 +182,7 @@
       ];
       autoUpdate = "registry";
       labels = {
+        "traefik.docker.network" = "traefik";
         "traefik.http.routers.cleanuparr.rule" = ''Host(`cleanuparr.920301.xyz`)'';
         "traefik.http.services.cleanuparr.loadbalancer.server.port" = "11011";
         "glance.name" = "Cleanuparr";
@@ -202,6 +209,7 @@
       ];
       autoUpdate = "registry";
       labels = {
+        "traefik.docker.network" = "traefik";
         "traefik.http.routers.qbittorrent.rule" = ''Host(`qb.920301.xyz`)'';
         "traefik.http.services.qbittorrent.loadbalancer.server.port" = "8080";
         "glance.name" = "QBittorrent";

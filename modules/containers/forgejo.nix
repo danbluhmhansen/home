@@ -19,6 +19,7 @@
       ports = ["222:2222"];
       autoUpdate = "registry";
       labels = {
+        "traefik.docker.network" = "traefik";
         "traefik.http.routers.forgejo.rule" = ''Host(`forgejo.920301.xyz`)'';
         "traefik.http.services.forgejo.loadbalancer.server.port" = "3000";
         "glance.name" = "Forgejo";

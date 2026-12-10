@@ -52,6 +52,7 @@
       network = ["traefik" "sparkyfitness"];
       autoUpdate = "registry";
       labels = {
+        "traefik.docker.network" = "traefik";
         "traefik.http.routers.fitness.rule" = ''Host(`fitness.920301.xyz`)'';
         "traefik.http.services.fitness.loadbalancer.server.port" = "80";
         "glance.name" = "SparkyFitness";

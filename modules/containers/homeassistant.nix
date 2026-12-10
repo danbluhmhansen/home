@@ -58,6 +58,7 @@
       volumes = ["${config.home.homeDirectory}/srv/homeassistant:/config"];
       autoUpdate = "registry";
       labels = {
+        "traefik.enable" = "false";
         # Home Assistant authenticates its own users through Authelia with
         # OIDC, so it is not behind the forward authentication middleware.
         "glance.name" = "Home Assistant";
