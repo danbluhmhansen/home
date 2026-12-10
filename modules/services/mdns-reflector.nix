@@ -35,7 +35,10 @@
           )
 
 
-      def query_and_forward(target_ip, instance, qtype, sender, sender_lo, unicast_target):
+      counter = [0]
+
+
+      def query_and_forward(target_ip, instance, qtype, senders, unicast_target):
           # instance names with spaces are a single DNS label
           qname = instance + "._meshcop._udp.local."
           sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -47,23 +50,18 @@
               return False
           finally:
               sock.close()
-          try:
-              sender.sendto(data, ("224.0.0.251", 5353))
-          except OSError:
-              pass
-          # Also deliver through the loopback interface. Multicast generated
-          # on the physical interface is not looped back to local sockets on
-          # this machine, but Home Assistant's zeroconf listener is joined to
-          # the group on the loopback interface as well.
-          try:
-              sender_lo.sendto(data, ("224.0.0.251", 5353))
-          except OSError:
-              pass
-          # Also deliver as unicast to this machine's own mDNS address.
-          # Home Assistant's zeroconf ignores records arriving over the
-          # loopback interface, but accepts unicast responses sent to its
-          # listening address.
-          for dest in (unicast_target, "127.0.0.1"):
+          # Deliver the response to the local mDNS listeners. Multicast
+          # generated on the physical interface is not looped back to local
+          # sockets on this machine, so the response is also sent as unicast
+          # to this machine's own address. Several zeroconf instances (Home
+          # Assistant, the Matter server) share port 5353 with SO_REUSEPORT
+          # and the kernel load-balances unicast datagrams between them by
+          # flow, so packets are spread over a pool of sender sockets: each
+          # sender is a different flow, and Home Assistant receives its share
+          # of them every cycle.
+          for dest in ("224.0.0.251", unicast_target):
+              counter[0] += 1
+              sender = senders[counter[0] % len(senders)]
               try:
                   sender.sendto(data, (dest, 5353))
               except OSError:
@@ -72,39 +70,29 @@
 
 
       def main():
-          sender = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP)
-          sender.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_TTL, 1)
-          # mDNS responses must originate from port 5353 for receivers to
-          # accept them, so bind the sender there as well. Another process
-          # (Home Assistant's zeroconf) already holds the port; SO_REUSEADDR
-          # lets both sockets coexist since this one only sends.
-          sender.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+          # Pool of sender sockets with ephemeral ports, see
+          # query_and_forward for why there are several.
           local_ip = "127.0.0.1"
           try:
               probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
               probe.connect(("192.168.8.1", 53))
               local_ip = probe.getsockname()[0]
               probe.close()
-              sender.bind((local_ip, 5353))
           except OSError:
               pass
-          # Second sender bound to the loopback interface, for the reason
-          # described in query_and_forward.
-          sender_lo = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP)
-          sender_lo.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_TTL, 1)
-          sender_lo.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_IF, socket.inet_aton("127.0.0.1"))
-          sender_lo.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-          try:
-              sender_lo.bind(("127.0.0.1", 5353))
-          except OSError:
-              pass
+          senders = []
+          for _ in range(8):
+              s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP)
+              s.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_TTL, 1)
+              s.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_IF, socket.inet_aton(local_ip))
+              senders.append(s)
           print("mdns-reflector starting", flush=True)
           failures = 0
           while True:
               ok = 0
               for ip, instance in TARGETS:
                   for qtype in (33, 16):  # SRV, TXT
-                      if query_and_forward(ip, instance, qtype, sender, sender_lo, local_ip):
+                      if query_and_forward(ip, instance, qtype, senders, local_ip):
                           ok += 1
               total = len(TARGETS) * 2
               if ok < total:
