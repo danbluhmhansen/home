@@ -20,7 +20,6 @@ in {
               imports = with config.flake.modules.homeManager; [
                 mercury
 
-                # bitwarden
                 chromium
                 discord
                 firefox
@@ -29,11 +28,6 @@ in {
                 opencode-desktop
                 signal
                 zen-browser
-
-                awww
-                mako
-                walker
-                waybar
 
                 eza
                 git
@@ -61,8 +55,7 @@ in {
 
         keyring
 
-        ly
-        niri
+        kde
         nvidia
         pipewire
 
