@@ -26,6 +26,7 @@ in {
                 firefox
                 ghostty
                 mpv
+                opencode-desktop
                 signal
                 zen-browser
 
